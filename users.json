@@ -1,0 +1,40 @@
+[
+  {
+    "role": "Face",
+    "id": 1796701936933,
+    "username": "god",
+    "password": "1234",
+    "email": "kokokoko@gmail.com",
+    "download": "10 Mbps",
+    "upload": "10 Mbps",
+    "status": "Active",
+    "expire": "2027-06-30",
+    "online": true,
+    "loginTime": "10:52:21"
+  },
+  {
+    "role": "Lord",
+    "id": 1796279246995,
+    "username": "komkon",
+    "password": "18273645",
+    "email": "komkon@acewifi.local",
+    "download": "100 Mbps",
+    "upload": "50 Mbps",
+    "status": "Active",
+    "expire": "2027-06-30",
+    "online": false
+  },
+  {
+    "role": "Mask",
+    "id": 1796277142406,
+    "username": "thai",
+    "password": "1234",
+    "email": "komkor@gmail.com",
+    "download": "10 Mbps",
+    "upload": "10 Mbps",
+    "status": "Active",
+    "expire": "2027-06-30",
+    "online": false,
+    "loginTime": null
+  }
+]

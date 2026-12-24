@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <title>ACE WIFI - Portal</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 15px;
+            margin: 0;
+            overflow: hidden;
+            position: relative;
+            background-color: #002266;
+            font-family: 'Segoe UI', Tahoma, sans-serif;
+        }
+
+        /* เลเยอร์ที่ 1: พื้นหลังโทนน้ำเงินตัดขาววิบวับ (สบายตา) */
+        .bg-cool {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            background: linear-gradient(-45deg, #003399, #ffffff, #0066ff, #e6f0ff, #002266);
+            background-size: 400% 400%;
+            animation: shimmerBg 8s ease infinite;
+        }
+
+        /* เลเยอร์ที่ 2: พื้นหลังโทนแดงเดือดตัดดำลุกโชน (แทรกขยายจากตรงกลางเมื่อเชื่อมต่อ) */
+        .bg-fire {
+            position: fixed;
+            inset: 0;
+            z-index: 1;
+            background: linear-gradient(-45deg, #050000, #990000, #ff1a1a, #1a0000, #cc0000, #000000);
+            background-size: 400% 400%;
+            animation: fireBg 3.5s ease infinite;
+            opacity: 0;
+            clip-path: circle(0% at 50% 50%);
+            /* ตอนตัดการเชื่อมต่อ: ค่อยๆ จางและหดกลับอย่างนุ่มนวลสบายตา (1.8 วินาที) */
+            transition: opacity 1.8s cubic-bezier(0.4, 0, 0.2, 1), clip-path 1.8s cubic-bezier(0.4, 0, 0.2, 1);
+            pointer-events: none;
+        }
+
+        /* ตอนเชื่อมต่อ: แทรกขยายตัวแบบคลื่นไฟลุกโชนอย่างดุดัน (0.85 วินาที) */
+        body.fire-mode .bg-fire {
+            opacity: 1;
+            clip-path: circle(150% at 50% 50%);
+            transition: opacity 0.5s ease-out, clip-path 0.85s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        @keyframes shimmerBg {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        @keyframes fireBg {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* ละอองแสงวิบวับ (โหมดน้ำเงิน-ขาว) */
+        .sparkles-cool {
+            position: fixed;
+            inset: 0;
+            z-index: 2;
+            pointer-events: none;
+            background-image:
+                radial-gradient(circle, rgba(255,255,255,0.95) 2px, transparent 3px),
+                radial-gradient(circle, rgba(173,216,255,0.85) 1.5px, transparent 2.5px),
+                radial-gradient(circle, rgba(255,255,255,0.8) 2.5px, transparent 3.5px);
+            background-size: 160px 160px, 220px 220px, 290px 290px;
+            background-position: 0 0, 60px 80px, 120px 30px;
+            animation: twinkle 3.5s ease-in-out infinite alternate;
+            opacity: 1;
+            transition: opacity 1.5s ease;
+        }
+        body.fire-mode .sparkles-cool { opacity: 0; }
+
+        /* สะเก็ดไฟลุกโชน (โหมดแดง-ดำ) */
+        .sparkles-fire {
+            position: fixed;
+            inset: 0;
+            z-index: 2;
+            pointer-events: none;
+            background-image:
+                radial-gradient(circle, rgba(255, 80, 0, 0.95) 2.5px, transparent 4px),
+                radial-gradient(circle, rgba(255, 200, 0, 0.9) 2px, transparent 3.5px),
+                radial-gradient(circle, rgba(255, 30, 0, 0.85) 3px, transparent 5px);
+            background-size: 130px 130px, 190px 190px, 250px 250px;
+            animation: embersRise 2.5s linear infinite;
+            opacity: 0;
+            transition: opacity 1.6s ease;
+        }
+        body.fire-mode .sparkles-fire { opacity: 1; transition: opacity 0.8s ease; }
+
+        @keyframes twinkle {
+            0% { opacity: 0.35; transform: scale(1); }
+            100% { opacity: 1; transform: scale(1.03); }
+        }
+        @keyframes embersRise {
+            0% { background-position: 0 130px, 60px 190px, 120px 250px; }
+            100% { background-position: 25px 0, 35px 0, 145px 0; }
+        }
+
+        /* กล่องการ์ดหลัก */
+        .card-box {
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(12px);
+            border: 2px solid rgba(255, 255, 255, 0.95);
+            border-radius: 18px;
+            padding: 32px;
+            width: 100%;
+            max-width: 410px;
+            box-shadow: 0 15px 35px rgba(0, 40, 120, 0.25), 0 0 25px rgba(255, 255, 255, 0.7);
+            position: relative;
+            z-index: 5;
+            transition: background 1.5s ease, border-color 1.5s ease, box-shadow 1.5s ease, color 1.2s ease, transform 0.4s ease;
+        }
+        body.fire-mode .card-box {
+            background: rgba(18, 4, 4, 0.92);
+            border: 2px solid rgba(255, 50, 20, 0.85);
+            box-shadow: 0 0 45px rgba(255, 30, 0, 0.75), inset 0 0 20px rgba(255, 60, 0, 0.25);
+            color: #fff;
+            transition: background 0.6s ease, border-color 0.6s ease, box-shadow 0.6s ease, color 0.5s ease;
+        }
+
+        .brand-logo {
+            background: linear-gradient(135deg, #0044cc, #0088ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: 1.5px;
+        }
+        body.fire-mode .brand-logo {
+            background: linear-gradient(135deg, #ff2a00, #ffae00);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .wifi-glow {
+            color: #0055ff;
+            filter: drop-shadow(0 0 10px rgba(0, 119, 255, 0.5));
+            animation: pulseIcon 2s infinite;
+            transition: color 1.2s ease, filter 1.2s ease;
+        }
+        body.fire-mode .wifi-glow {
+            color: #ff3300;
+            filter: drop-shadow(0 0 15px rgba(255, 60, 0, 0.95));
+            transition: color 0.5s ease, filter 0.5s ease;
+        }
+        @keyframes pulseIcon {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.08); }
+        }
+
+        .sub-text { transition: color 1.2s ease; }
+        body.fire-mode .sub-text { color: #ff9980 !important; }
+        body.fire-mode .list-group-item {
+            background-color: rgba(35, 8, 8, 0.85);
+            color: #f8f9fa;
+            border-color: rgba(255, 60, 30, 0.3);
+        }
+        .alert-blaze {
+            background: linear-gradient(90deg, #990000, #ff2200);
+            color: #fff;
+            border: 1px solid #ff7700;
+            box-shadow: 0 0 15px rgba(255, 50, 0, 0.6);
+        }
+        .nav-pills .nav-link { font-size: 13px; font-weight: 600; padding: 8px 4px; color: #0044cc; }
+        .nav-pills .nav-link.active { background: linear-gradient(90deg, #0044cc, #0077ff); color: #fff; }
+        .btn-ace { background: linear-gradient(90deg, #0044cc, #0077ff); border: none; color: #fff; }
+        .btn-ace:hover { background: linear-gradient(90deg, #003399, #0055cc); color: #fff; }
+    </style>
+</head>
+<body>
+<div class="bg-cool"></div>
+<div class="bg-fire"></div>
+<div class="sparkles-cool"></div>
+<div class="sparkles-fire"></div>
+
+<div class="card-box text-center">
+    <i class="fa-solid fa-wifi fa-3x wifi-glow mb-2"></i>
+    <h3 class="fw-bolder mb-1 brand-logo">ACE WIFI</h3>
+    <p class="text-muted small mb-3 sub-text">เข้าสู่ระบบ ลงทะเบียน หรือจัดการบัญชีผู้ใช้งาน</p>
+
+    <div id="authBox">
+        <ul class="nav nav-pills nav-fill mb-3 bg-light p-1 rounded border">
+            <li class="nav-item"><button class="nav-link active" id="btnLog" onclick="showTab('log')">เข้าสู่ระบบ</button></li>
+            <li class="nav-item"><button class="nav-link" id="btnReg" onclick="showTab('reg')">ลงทะเบียน</button></li>
+            <li class="nav-item"><button class="nav-link" id="btnPwd" onclick="showTab('pwd')">เปลี่ยนรหัส</button></li>
+        </ul>
+
+        <div id="formLog">
+            <input type="text" id="lUser" class="form-control mb-2" placeholder="Username">
+            <input type="password" id="lPass" class="form-control mb-3" placeholder="Password" onkeyup="if(event.key==='Enter') doLogin()">
+            <div id="lMsg" class="alert py-2 small d-none"></div>
+            <button class="btn btn-ace w-100 py-2 fw-bold shadow-sm" onclick="doLogin()">เชื่อมต่ออินเทอร์เน็ต</button>
+        </div>
+
+        <div id="formReg" class="d-none">
+            <input type="text" id="rUser" class="form-control mb-2" placeholder="ตั้ง Username *">
+            <input type="password" id="rPass" class="form-control mb-2" placeholder="ตั้ง Password *">
+            <input type="password" id="rConf" class="form-control mb-2" placeholder="ยืนยัน Password *">
+            <input type="email" id="rMail" class="form-control mb-3" placeholder="Email (ไม่บังคับ)">
+            <div id="rMsg" class="alert py-2 small d-none"></div>
+            <button class="btn btn-success w-100 py-2 fw-bold shadow-sm" onclick="doRegister()">ยืนยันการลงทะเบียน</button>
+        </div>
+
+        <div id="formPwd" class="d-none">
+            <input type="text" id="pUser" class="form-control mb-2" placeholder="Username ของคุณ *">
+            <input type="password" id="pOld" class="form-control mb-2" placeholder="รหัสผ่านเดิม *">
+            <input type="password" id="pNew" class="form-control mb-2" placeholder="รหัสผ่านใหม่ *">
+            <input type="password" id="pConf" class="form-control mb-3" placeholder="ยืนยันรหัสผ่านใหม่ *">
+            <div id="pMsg" class="alert py-2 small d-none"></div>
+            <button class="btn btn-warning w-100 py-2 fw-bold text-dark shadow-sm" onclick="doChangePwd(false)">บันทึกรหัสผ่านใหม่</button>
+        </div>
+    </div>
+
+    <div id="okBox" class="d-none">
+        <div class="alert alert-blaze fw-bold mb-3"><i class="fa-solid fa-fire-flame-curved me-1"></i> กำลังเชื่อมต่อ ACE WIFI (Online)</div>
+        <ul class="list-group text-start small mb-3">
+            <li class="list-group-item d-flex justify-content-between"><span>บัญชีผู้ใช้:</span><strong class="text-warning" id="uName"></strong></li>
+            <li class="list-group-item d-flex justify-content-between"><span>เวลาเริ่มเชื่อมต่อ:</span><span class="text-danger fw-bold" id="uTime"></span></li>
+            <li class="list-group-item d-flex justify-content-between"><span>Download:</span><span class="badge bg-danger" id="uDown"></span></li>
+            <li class="list-group-item d-flex justify-content-between"><span>Upload:</span><span class="badge bg-warning text-dark" id="uUp"></span></li>
+            <li class="list-group-item d-flex justify-content-between"><span>หมดอายุ:</span><span id="uExp"></span></li>
+        </ul>
+
+        <button class="btn btn-outline-warning btn-sm w-100 mb-2 fw-semibold" onclick="toggleOnlinePwdForm()">
+            <i class="fa-solid fa-key me-1"></i> ตั้งค่าแก้ไขรหัสผ่าน
+        </button>
+
+        <div id="onlinePwdBox" class="card card-body bg-dark border-danger p-2 mb-2 text-start d-none">
+            <input type="password" id="opOld" class="form-control form-control-sm mb-2" placeholder="รหัสผ่านเดิม">
+            <input type="password" id="opNew" class="form-control form-control-sm mb-2" placeholder="รหัสผ่านใหม่">
+            <input type="password" id="opConf" class="form-control form-control-sm mb-2" placeholder="ยืนยันรหัสผ่านใหม่">
+            <div id="opMsg" class="alert py-1 small d-none mb-2"></div>
+            <button class="btn btn-danger btn-sm w-100 fw-bold" onclick="doChangePwd(true)">ยืนยันเปลี่ยนรหัสผ่าน</button>
+        </div>
+
+        <button class="btn btn-danger btn-sm w-100 fw-bold" onclick="doLogout()"><i class="fa-solid fa-power-off me-1"></i> ตัดการเชื่อมต่อ (Logout)</button>
+    </div>
+
+    <div class="mt-3 pt-2 border-top border-secondary">
+        <a href="/" id="adminLink" class="text-decoration-none small text-primary fw-semibold"><i class="fa-solid fa-lock me-1"></i>เข้าสู่ระบบผู้ดูแล ACE WIFI</a>
+    </div>
+</div>
+
+<script>
+    let currentUsername = null;
+    let checkInterval = null;
+
+    function showTab(t) {
+        ['lMsg', 'rMsg', 'pMsg'].forEach(id => document.getElementById(id).classList.add('d-none'));
+        document.getElementById('btnLog').classList.toggle('active', t === 'log');
+        document.getElementById('btnReg').classList.toggle('active', t === 'reg');
+        document.getElementById('btnPwd').classList.toggle('active', t === 'pwd');
+        document.getElementById('formLog').classList.toggle('d-none', t !== 'log');
+        document.getElementById('formReg').classList.toggle('d-none', t !== 'reg');
+        document.getElementById('formPwd').classList.toggle('d-none', t !== 'pwd');
+    }
+
+    function toggleOnlinePwdForm() {
+        document.getElementById('onlinePwdBox').classList.toggle('d-none');
+        document.getElementById('opMsg').classList.add('d-none');
+    }
+
+    // ฟังก์ชันคืนค่าหน้าจอแบบนุ่มนวล (ไม่รีเฟรชหน้า เพื่อให้เห็นแอนิเมชันสีค่อยๆ แทรกกลับ)
+    function resetToCoolTheme(messageText) {
+        if (checkInterval) clearInterval(checkInterval);
+        currentUsername = null;
+        document.body.classList.remove('fire-mode');
+        document.getElementById('adminLink').classList.replace('text-warning', 'text-primary');
+        document.getElementById('okBox').classList.add('d-none');
+        document.getElementById('onlinePwdBox').classList.add('d-none');
+        document.getElementById('authBox').classList.remove('d-none');
+        showTab('log');
+        if (messageText) {
+            const lm = document.getElementById('lMsg');
+            lm.className = 'alert alert-info py-2 small';
+            lm.innerText = messageText;
+        }
+    }
+
+    async function doLogin() {
+        const res = await fetch('/api/wifi-login', {
+            method: 'POST', headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({ username: document.getElementById('lUser').value, password: document.getElementById('lPass').value })
+        });
+        const d = await res.json();
+        if (d.success) {
+            currentUsername = d.user.username;
+            // แทรกสีแดงเดือดตัดดำลุกโชนขยายออกจากกลางหน้าจอ!
+            document.body.classList.add('fire-mode');
+            document.getElementById('adminLink').classList.replace('text-primary', 'text-warning');
+
+            document.getElementById('authBox').classList.add('d-none');
+            document.getElementById('okBox').classList.remove('d-none');
+            document.getElementById('uName').innerText = d.user.username;
+            document.getElementById('uTime').innerText = d.user.loginTime;
+            document.getElementById('uDown').innerText = d.user.download;
+            document.getElementById('uUp').innerText = d.user.upload;
+            document.getElementById('uExp').innerText = d.user.expire;
+
+            checkInterval = setInterval(async () => {
+                const uRes = await fetch('/api/users');
+                const all = await uRes.json();
+                const me = all.find(x => x.username === currentUsername);
+                if (!me || !me.online) {
+                    resetToCoolTheme('การเชื่อมต่อของคุณถูกตัดโดยผู้ดูแลระบบ');
+                }
+            }, 3000);
+        } else {
+            const m = document.getElementById('lMsg');
+            m.className = 'alert alert-danger py-2 small'; m.innerText = d.message;
+        }
+    }
+
+    async function doLogout() {
+        const userToLogout = currentUsername;
+        // สั่งคืนโทนสีน้ำเงิน-ขาวสบายตาทันทีแบบสมูท
+        resetToCoolTheme('ตัดการเชื่อมต่อเรียบร้อยแล้ว');
+        if (userToLogout) {
+            await fetch('/api/wifi-logout', {
+                method: 'POST', headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({ username: userToLogout })
+            });
+        }
+    }
+
+    async function doRegister() {
+        const username = document.getElementById('rUser').value.trim();
+        const password = document.getElementById('rPass').value.trim();
+        const conf = document.getElementById('rConf').value.trim();
+        const email = document.getElementById('rMail').value.trim();
+        const m = document.getElementById('rMsg');
+
+        if (!username || !password) { m.className = 'alert alert-danger py-2 small'; m.innerText = 'กรอก Username และ Password'; return; }
+        if (password !== conf) { m.className = 'alert alert-danger py-2 small'; m.innerText = 'รหัสผ่านไม่ตรงกัน'; return; }
+
+        const res = await fetch('/api/wifi-register', {
+            method: 'POST', headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({ username, password, email })
+        });
+        const d = await res.json();
+        if (d.success) {
+            showTab('log');
+            document.getElementById('lUser').value = username;
+            document.getElementById('lPass').value = password;
+            const lm = document.getElementById('lMsg');
+            lm.className = 'alert alert-success py-2 small'; lm.innerText = 'ลงทะเบียนสำเร็จ! กดเชื่อมต่อได้เลย';
+        } else {
+            m.className = 'alert alert-danger py-2 small'; m.innerText = d.message;
+        }
+    }
+
+    async function doChangePwd(isOnline) {
+        const username = isOnline ? currentUsername : document.getElementById('pUser').value.trim();
+        const oldPassword = document.getElementById(isOnline ? 'opOld' : 'pOld').value.trim();
+        const newPassword = document.getElementById(isOnline ? 'opNew' : 'pNew').value.trim();
+        const confPassword = document.getElementById(isOnline ? 'opConf' : 'pConf').value.trim();
+        const msgBox = document.getElementById(isOnline ? 'opMsg' : 'pMsg');
+
+        if (!username || !oldPassword || !newPassword) {
+            msgBox.className = 'alert alert-danger py-1 small'; msgBox.innerText = 'กรุณากรอกข้อมูลให้ครบ'; return;
+        }
+        if (newPassword !== confPassword) {
+            msgBox.className = 'alert alert-danger py-1 small'; msgBox.innerText = 'รหัสผ่านใหม่ทั้งสองช่องไม่ตรงกัน'; return;
+        }
+
+        const res = await fetch('/api/wifi-change-password', {
+            method: 'POST', headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({ username, oldPassword, newPassword })
+        });
+        const d = await res.json();
+
+        if (d.success) {
+            if (isOnline) {
+                msgBox.className = 'alert alert-success py-1 small'; msgBox.innerText = 'เปลี่ยนรหัสผ่านสำเร็จแล้ว!';
+                document.getElementById('opOld').value = '';
+                document.getElementById('opNew').value = '';
+                document.getElementById('opConf').value = '';
+            } else {
+                showTab('log');
+                document.getElementById('lUser').value = username;
+                document.getElementById('lPass').value = newPassword;
+                const lm = document.getElementById('lMsg');
+                lm.className = 'alert alert-success py-2 small'; lm.innerText = 'เปลี่ยนรหัสผ่านสำเร็จ! เข้าสู่ระบบด้วยรหัสใหม่ได้เลย';
+            }
+        } else {
+            msgBox.className = 'alert alert-danger py-1 small'; msgBox.innerText = d.message;
+        }
+    }
+</script>
+</body>
+</html>
